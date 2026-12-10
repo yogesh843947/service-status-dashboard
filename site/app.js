@@ -1,101 +1,114 @@
-const filter = document.getElementById('status-filter');
+// site/app.js
+const SERVICES = [
+  {
+    name: "Employee Portal",
+    status: "Operational",
+    update: "Sign-in and navigation are working normally."
+  },
+  {
+    name: "Payments API",
+    status: "Degraded",
+    update: "Payment confirmations may take longer than usual."
+  },
+  {
+    name: "Notification Service",
+    status: "Outage",
+    update: "Email notifications are temporarily unavailable."
+  }
+];
 
-filter.addEventListener('change', function () {
+const STATUS_CLASS = {
+  Operational: "status-operational",
+  Degraded: "status-degraded",
+  Outage: "status-outage"
+};
 
-    const selectedStatus = this.value;
+const filterSelect = document.getElementById("status-filter");
+const serviceListEl = document.getElementById("service-list");
+const incidentForm = document.getElementById("incident-form");
+const serviceSelect = document.getElementById("incident-service");
+const summaryInput = document.getElementById("incident-summary");
+const serviceErrorEl = document.getElementById("service-error");
+const summaryErrorEl = document.getElementById("summary-error");
+const feedbackEl = document.getElementById("form-feedback");
 
-    const cards = document.querySelectorAll('.service-card');
+function renderServices() {
+  const selectedStatus = filterSelect.value;
+  const filtered =
+    selectedStatus === "All"
+      ? SERVICES
+      : SERVICES.filter((item) => item.status === selectedStatus);
 
-    cards.forEach(card => {
+  serviceListEl.innerHTML = "";
 
-        const cardStatus = card.dataset.status;
+  if (filtered.length === 0) {
+    const empty = document.createElement("p");
+    empty.className = "empty-state";
+    empty.textContent = "No services match this status.";
+    serviceListEl.appendChild(empty);
+    return;
+  }
 
-        if (
-            selectedStatus === 'All' ||
-            selectedStatus === cardStatus
-        ) {
+  filtered.forEach((service) => {
+    const card = document.createElement("article");
+    card.className = "service-card";
 
-            card.style.display = 'block';
+    const info = document.createElement("div");
+    const title = document.createElement("h3");
+    title.className = "service-name";
+    title.textContent = service.name;
 
-        } else {
+    const update = document.createElement("p");
+    update.className = "service-update";
+    update.textContent = service.update;
 
-            card.style.display = 'none';
+    info.appendChild(title);
+    info.appendChild(update);
 
-        }
+    const badge = document.createElement("span");
+    badge.className = `status-badge ${STATUS_CLASS[service.status] || ""}`;
+    badge.textContent = service.status;
 
-    });
-
-});
-
-
-const form = document.getElementById('incident-form');
-
-form.addEventListener('submit', function (e) {
-
-    e.preventDefault();
-
-    const service =
-        document.getElementById('service').value;
-
-    const summary =
-        document.getElementById('summary')
-        .value
-        .trim();
-
-    const message =
-        document.getElementById('message');
-
-    if (service === '') {
-
-        message.style.color = 'red';
-        message.textContent =
-            'Please select a service.';
-
-        return;
-    }
-
-    if (summary.length < 10) {
-
-        message.style.color = 'red';
-        message.textContent =
-            'Summary must be at least 10 characters.';
-
-        return;
-    }
-
-    if (summary.length > 120) {
-
-        message.style.color = 'red';
-        message.textContent =
-            'Summary cannot exceed 120 characters.';
-
-        return;
-    }
-
-    message.style.color = 'green';
-
-    message.textContent =
-        `✅ Demo report accepted for ${service}`;
-
-    form.reset();
-
-});
-
-
-function updateTime() {
-
-    const clock =
-        document.getElementById('clock');
-
-    if (clock) {
-
-        clock.textContent =
-            'Last Updated: ' +
-            new Date().toLocaleString();
-
-    }
+    card.appendChild(info);
+    card.appendChild(badge);
+    serviceListEl.appendChild(card);
+  });
 }
 
-updateTime();
+function validateForm() {
+  let valid = true;
+  serviceErrorEl.textContent = "";
+  summaryErrorEl.textContent = "";
+  feedbackEl.textContent = "";
 
-setInterval(updateTime, 1000);
+  const chosenService = serviceSelect.value;
+  if (!chosenService) {
+    serviceErrorEl.textContent = "Please select an affected service.";
+    valid = false;
+  }
+
+  const trimmedSummary = summaryInput.value.trim();
+  if (trimmedSummary.length < 10 || trimmedSummary.length > 120) {
+    summaryErrorEl.textContent =
+      "Incident summary must be between 10 and 120 characters after trimming spaces.";
+    valid = false;
+  }
+
+  return { valid, chosenService };
+}
+
+filterSelect.addEventListener("change", renderServices);
+
+incidentForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const { valid, chosenService } = validateForm();
+  if (!valid) {
+    return;
+  }
+
+  serviceErrorEl.textContent = "";
+  summaryErrorEl.textContent = "";
+  feedbackEl.textContent = `Demo report accepted for ${chosenService}.`;
+});
+
+renderServices();
