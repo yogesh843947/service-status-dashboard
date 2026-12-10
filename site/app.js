@@ -3,7 +3,7 @@ const RELEASE_VERSION = "Release v1";
  
 const SERVICES = [
   {
-    name: "Employee Portal",
+    name: "Employee Portal",//code
     status: "Operational",
     update: "Sign-in and navigation are working normally."
   },
