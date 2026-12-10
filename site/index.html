@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -8,94 +7,34 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <main class="container">
-    <header class="top-header">
-      <div>
-        <h1>Service Status Dashboard</h1>
-        <p class="subtitle">IT Operations · Demo Environment</p>
-      </div>
-      <span class="release-badge" id="release-badge">Release v1</span>
-    </header>
+  <header>
+    <h1>Service Status Dashboard</h1>
+    <p>Live service health and incident updates</p>
+  </header>
  
-    <section class="overall-status" aria-label="Overall service status">
-      <div class="overall-banner">
-        <span class="status-dot dot-degraded" aria-hidden="true"></span>
-        <strong id="overall-summary">Some services are affected</strong>
-      </div>
-      <div class="counts-grid" id="status-counts">
-        <div class="count-card count-operational">
-          <span class="count-num" id="count-operational">1</span>
-          <span class="count-label">Operational</span>
-        </div>
-        <div class="count-card count-degraded">
-          <span class="count-num" id="count-degraded">1</span>
-          <span class="count-label">Degraded</span>
-        </div>
-        <div class="count-card count-outage">
-          <span class="count-num" id="count-outage">1</span>
-          <span class="count-label">Outage</span>
-        </div>
-      </div>
+  <main>
+    <section aria-labelledby="services-heading">
+      <h2 id="services-heading">Services</h2>
+      <div id="service-list"></div>
     </section>
  
-    <section class="services-section" aria-label="Service status list">
-      <div class="section-toolbar">
-        <h2>Service status</h2>
-        <div class="filter-group">
-          <label for="status-filter">Filter by status</label>
-          <select id="status-filter" name="status-filter">
-            <option value="All statuses" selected>All statuses</option>
-            <option value="Operational">Operational</option>
-            <option value="Degraded">Degraded</option>
-            <option value="Outage">Outage</option>
-          </select>
-        </div>
-      </div>
+    <section aria-labelledby="incident-heading">
+      <h2 id="incident-heading">Report or Update Incident</h2>
+      <form id="incident-form">
+        <label for="service-name">Service Name</label>
+        <input id="service-name" name="serviceName" type="text" required />
  
-      <div class="table-wrap">
-        <table class="services-table">
-          <thead>
-            <tr>
-              <th scope="col">Service</th>
-              <th scope="col">Status</th>
-              <th scope="col">Latest update</th>
-            </tr>
-          </thead>
-          <tbody id="service-rows"></tbody>
-        </table>
-      </div>
-    </section>
+        <label for="service-status">Status</label>
+        <select id="service-status" name="status">
+          <option value="Operational">Operational</option>
+          <option value="Degraded">Degraded</option>
+          <option value="Outage">Outage</option>
+        </select>
  
-    <section class="incident-section" aria-labelledby="incident-heading">
-      <h2 id="incident-heading">Report an incident</h2>
-      <form id="incident-form" novalidate>
-        <div class="field-group">
-          <label for="service-select">Service</label>
-          <select id="service-select" name="service-select">
-            <option value="Select a service" selected>Select a service</option>
-            <option value="Employee Portal">Employee Portal</option>
-            <option value="Payments API">Payments API</option>
-            <option value="Notification Service">Notification Service</option>
-          </select>
-          <span class="error-msg" id="service-error" role="alert" aria-live="polite"></span>
-        </div>
+        <label for="incident-notes">Summary</label>
+        <input id="incident-notes" name="summary" type="text" />
  
-        <div class="field-group">
-          <label for="incident-summary">Incident summary</label>
-          <textarea
-            id="incident-summary"
-            name="incident-summary"
-            rows="3"
-            placeholder="Describe what happened (10–120 characters)"
-          ></textarea>
-          <span class="error-msg" id="summary-error" role="alert" aria-live="polite"></span>
-        </div>
- 
-        <div class="form-actions">
-          <button type="submit" id="submit-report-btn">Submit demo report</button>
-        </div>
- 
-        <div id="form-feedback" class="feedback-msg" role="status" aria-live="polite"></div>
+        <button type="submit">Save Status</button>
       </form>
     </section>
   </main>
@@ -103,4 +42,3 @@
   <script src="app.js"></script>
 </body>
 </html>
- 
