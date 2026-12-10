@@ -1,1 +1,77 @@
-
+name: Validate and Deploy Service Status Dashboard
+ 
+on:
+  push:
+    branches:
+      - main
+ 
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+ 
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+ 
+env:
+  SITE_DIR: site
+ 
+jobs:
+  validate-and-package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+ 
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+ 
+      - name: Validate site files and JS syntax
+        shell: bash
+        run: |
+          set -euo pipefail
+ 
+          echo "Validating site directory: ${SITE_DIR}"
+          for file in index.html styles.css app.js; do
+            target="${SITE_DIR}/${file}"
+            if [ ! -s "$target" ]; then
+              echo "::error::Validation failed: '$target' is missing or empty."
+              exit 1
+            fi
+          done
+ 
+          if ! grep -q "Service Status Dashboard" "${SITE_DIR}/index.html"; then
+            echo "::error::Validation failed: '${SITE_DIR}/index.html' is missing heading text 'Service Status Dashboard'."
+            exit 1
+          fi
+ 
+          if ! grep -qE 'id=["'"'"]incident-form["'"'"]' "${SITE_DIR}/index.html"; then
+            echo "::error::Validation failed: '${SITE_DIR}/index.html' is missing a form with ID 'incident-form'."
+            exit 1
+          fi
+ 
+          if ! node --check "${SITE_DIR}/app.js"; then
+            echo "::error::Validation failed: JavaScript syntax error in '${SITE_DIR}/app.js'."
+            exit 1
+          fi
+ 
+          echo "All site validations passed."
+ 
+      - name: Upload GitHub Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ${{ env.SITE_DIR }}
+ 
+  deploy:
+    needs: validate-and-package
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
