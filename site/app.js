@@ -16,19 +16,15 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   ];
  
-  const form = document.getElementById("incident-form");
-  const serviceList = document.getElementById("service-list");
-  const nameInput = document.getElementById("service-name");
-  const statusSelect = document.getElementById("service-status");
-  const notesInput = document.getElementById("incident-notes");
-  const resetBtn = document.getElementById("reset-demo-btn");
-  const filterButtons = Array.from(document.querySelectorAll(".filter-btn"));
+  const incidentFormEl = document.getElementById("incident-form");
+  const serviceListEl = document.getElementById("service-list");
+  const serviceNameEl = document.getElementById("service-name");
+  const serviceStatusEl = document.getElementById("service-status");
+  const incidentNotesEl = document.getElementById("incident-notes");
+  const statusFilterEl = document.getElementById("status-filter");
+  const resetBtnEl = document.getElementById("reset-demo-btn");
+  const nameErrorEl = document.getElementById("service-name-error");
  
-  if (!form || !serviceList || !nameInput || !statusSelect) {
-    return;
-  }
- 
-  let activeFilter = "All";
   let services = loadServices();
  
   function loadServices() {
@@ -56,19 +52,35 @@ document.addEventListener("DOMContentLoaded", () => {
     return "badge badge-outage";
   }
  
-  function renderServices() {
-    serviceList.innerHTML = "";
+  function validateForm() {
+    const rawName = serviceNameEl ? serviceNameEl.value.trim() : "";
+    const isValid = rawName.length > 0;
+ 
+    if (nameErrorEl) {
+      nameErrorEl.textContent = isValid ? "" : "Please enter a service name.";
+    }
+ 
+    return isValid;
+  }
+ 
+  function renderServices(filterValue = "All") {
+    if (!serviceListEl) return;
+ 
+    const selectedFilter =
+      filterValue || (statusFilterEl ? statusFilterEl.value : "All") || "All";
+ 
+    serviceListEl.innerHTML = "";
  
     const visible =
-      activeFilter === "All"
+      selectedFilter === "All"
         ? services
-        : services.filter((item) => item.status === activeFilter);
+        : services.filter((item) => item.status === selectedFilter);
  
     if (visible.length === 0) {
       const empty = document.createElement("p");
       empty.className = "service-summary";
-      empty.textContent = `No services with status "${activeFilter}".`;
-      serviceList.appendChild(empty);
+      empty.textContent = `No services with status "${selectedFilter}".`;
+      serviceListEl.appendChild(empty);
       return;
     }
  
@@ -103,62 +115,62 @@ document.addEventListener("DOMContentLoaded", () => {
  
       card.appendChild(details);
       card.appendChild(badge);
-      serviceList.appendChild(card);
+      serviceListEl.appendChild(card);
     });
   }
  
-  form.addEventListener("submit", (event) => {
-    event.preventDefault();
- 
-    const name = nameInput.value.trim();
-    const status = statusSelect.value || "Operational";
-    const summary = notesInput ? notesInput.value.trim() : "";
- 
-    if (!name) {
-      nameInput.focus();
-      return;
-    }
- 
-    const entry = {
-      name,
-      status,
-      summary,
-      updatedAt: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
-    };
- 
-    const existingIndex = services.findIndex(
-      (item) => item.name.toLowerCase() === name.toLowerCase()
-    );
- 
-    if (existingIndex >= 0) {
-      services[existingIndex] = entry;
-    } else {
-      services.push(entry);
-    }
- 
-    saveServices();
-    renderServices();
-    form.reset();
-  });
- 
-  filterButtons.forEach((btn) => {
-    btn.addEventListener("click", () => {
-      activeFilter = btn.dataset.filter || "All";
-      filterButtons.forEach((b) => b.classList.toggle("active", b === btn));
-      renderServices();
+  if (statusFilterEl) {
+    statusFilterEl.addEventListener("change", (event) => {
+      renderServices(event.target.value);
     });
-  });
+  }
  
-  if (resetBtn) {
-    resetBtn.addEventListener("click", () => {
-      services = [...defaultServices];
-      activeFilter = "All";
-      filterButtons.forEach((b) => b.classList.toggle("active", b.dataset.filter === "All"));
+  if (incidentFormEl) {
+    incidentFormEl.addEventListener("submit", (event) => {
+      event.preventDefault();
+ 
+      if (!validateForm() || !serviceNameEl || !serviceStatusEl) {
+        if (serviceNameEl) serviceNameEl.focus();
+        return;
+      }
+ 
+      const name = serviceNameEl.value.trim();
+      const status = serviceStatusEl.value || "Operational";
+      const summary = incidentNotesEl ? incidentNotesEl.value.trim() : "";
+ 
+      const entry = {
+        name,
+        status,
+        summary,
+        updatedAt: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+      };
+ 
+      const existingIndex = services.findIndex(
+        (item) => item.name.toLowerCase() === name.toLowerCase()
+      );
+ 
+      if (existingIndex >= 0) {
+        services[existingIndex] = entry;
+      } else {
+        services.push(entry);
+      }
+ 
       saveServices();
-      renderServices();
+      renderServices(statusFilterEl ? statusFilterEl.value : "All");
+      incidentFormEl.reset();
+      if (nameErrorEl) nameErrorEl.textContent = "";
     });
   }
  
-  renderServices();
+  if (resetBtnEl) {
+    resetBtnEl.addEventListener("click", () => {
+      services = [...defaultServices];
+      if (statusFilterEl) statusFilterEl.value = "All";
+      if (nameErrorEl) nameErrorEl.textContent = "";
+      saveServices();
+      renderServices("All");
+    });
+  }
+ 
+  renderServices(statusFilterEl ? statusFilterEl.value : "All");
 });
-has context menu
