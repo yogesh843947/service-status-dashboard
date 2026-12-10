@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Service Status Dashboard</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header>
+    <h1>Service Status Dashboard</h1>
+    <p>Live service health and incident updates</p>
+  </header>
+ 
+  <main>
+    <section aria-labelledby="services-heading">
+      <h2 id="services-heading">Services</h2>
+      <div id="service-list"></div>
+    </section>
+ 
+    <section aria-labelledby="incident-heading">
+      <h2 id="incident-heading">Report or Update Incident</h2>
+      <form id="incident-form">
+        <label for="service-name">Service Name</label>
+        <input id="service-name" name="serviceName" type="text" required />
+ 
+        <label for="service-status">Status</label>
+        <select id="service-status" name="status">
+          <option value="Operational">Operational</option>
+          <option value="Degraded">Degraded</option>
+          <option value="Outage">Outage</option>
+        </select>
+ 
+        <label for="incident-notes">Summary</label>
+        <input id="incident-notes" name="summary" type="text" />
+ 
+        <button type="submit">Save Status</button>
+      </form>
+    </section>
+  </main>
+ 
+  <script src="app.js"></script>
+</body>
+</html>
